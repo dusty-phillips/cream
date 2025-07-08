@@ -14,6 +14,10 @@ version = "1.0.0"
 
 [dependencies]
 gleam_stdlib = ">= 0.44.0 and < 2.0.0"
+input = ">= 1.0.0 and < 2.0.0"
+gleam_json = ">= 3.0.2 and < 4.0.0"
+# fork of jsonrpc that bumps the glam_json dependency and hasn't been updated
+jsonrpc = { git = "https://github.com/adkelley/jsonrpc", ref = "main" }
 
 [dev-dependencies]
 gleeunit = ">= 1.0.0 and < 2.0.0"
