@@ -14,7 +14,7 @@ pub fn handle_initialize_message_test() {
   assert response
     == cream.Output(
       cream.State(initialization_phase: cream.AwaitingInitialized),
-      "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},\"serverInfo\":{\"name\":\"gleam-mcp\",\"version\":\"0.1.0\"}}}",
     )
 }
 

@@ -5,6 +5,12 @@ import gleam/result
 import input
 import jsonrpc
 
+const protocol_version = "2024-11-05"
+
+const server_name = "gleam-mcp"
+
+const server_version = "0.1.0"
+
 pub type InitPhase {
   AwaitingInitialize
   AwaitingInitialized
@@ -82,7 +88,18 @@ fn handle_notification(
 fn handle_initialize(state: State, request: jsonrpc.Request(a)) -> Next {
   case state.initialization_phase {
     AwaitingInitialize ->
-      empty_json_response(request.id)
+      json.object([
+        #("protocolVersion", json.string(protocol_version)),
+        #("capabilities", json.object([])),
+        #(
+          "serverInfo",
+          json.object([
+            #("name", json.string(server_name)),
+            #("version", json.string(server_version)),
+          ]),
+        ),
+      ])
+      |> jsonrpc.response(request.id)
       |> output_json_response(State(initialization_phase: AwaitingInitialized))
     _ -> {
       let assert Ok(error) = jsonrpc.server_error(-32_002)
