@@ -1,8 +1,15 @@
 import cream/mcp
 import gleam/function
 import gleam/json
+import gleam/option
 import gleam/result
 import jsonrpc
+
+pub const protocol_version = "2024-11-05"
+
+pub const server_name = "gleam-mcp"
+
+pub const server_version = "0.1.0"
 
 pub type InitPhase {
   AwaitingInitialize
@@ -59,17 +66,17 @@ fn handle_notification(
 fn handle_initialize(state: State, request: jsonrpc.Request(a)) -> Next {
   case state.initialization_phase {
     AwaitingInitialize ->
-      json.object([
-        #("protocolVersion", json.string(mcp.protocol_version)),
-        #("capabilities", json.object([])),
-        #(
-          "serverInfo",
-          json.object([
-            #("name", json.string(mcp.server_name)),
-            #("version", json.string(mcp.server_version)),
-          ]),
+      mcp.InitializeResponse(
+        protocol_version,
+        mcp.ServerCapabilities(
+          option.None,
+          option.None,
+          option.None,
+          option.None,
         ),
-      ])
+        mcp.ServerInfo(server_name, server_version),
+      )
+      |> mcp.initialize_response_to_json
       |> jsonrpc.response(request.id)
       |> output_json_response(State(initialization_phase: AwaitingInitialized))
     _ -> {
