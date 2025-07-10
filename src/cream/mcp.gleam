@@ -3,6 +3,42 @@ import gleam/json
 import gleam/list
 import gleam/option.{type Option}
 
+// ****** InitializeRequest
+
+pub type InitializeRequest {
+  InitializeRequest(
+    protocol_version: String,
+    capabilities: ClientCapabilities,
+    client_info: ClientInfo,
+  )
+}
+
+pub type ClientCapabilities {
+  ClientCapabilities(
+    roots: Option(RootsCapability),
+    sampling: Option(SamplingCapability),
+    experimental: Option(ExperimentalCapability),
+  )
+}
+
+pub type RootsCapability {
+  RootsCapability(list_changed: Option(Bool))
+}
+
+pub type SamplingCapability {
+  SamplingCapability
+}
+
+pub type ExperimentalCapability {
+  ExperimentalCapability
+}
+
+pub type ClientInfo {
+  ClientInfo(name: String, version: String)
+}
+
+// ****** InitializeResponse
+
 pub type InitializeResponse {
   InitializeResponse(
     protocol_version: String,
@@ -25,7 +61,7 @@ pub type ToolsCapability {
 }
 
 pub type ResourcesCapability {
-  ResourcesCapability(subscribe: Option(Bool), list_changed: Option(Bool))
+  ResourcesCapability(subscribe: Bool, list_changed: Option(Bool))
 }
 
 pub type PromptsCapability {
@@ -39,6 +75,128 @@ pub type LoggingCapability {
 pub type ServerInfo {
   ServerInfo(name: String, version: String)
 }
+
+// ****** InitializeRequest codecs
+
+pub fn initialize_request_to_json(
+  initialize_request: InitializeRequest,
+) -> json.Json {
+  let InitializeRequest(protocol_version:, capabilities:, client_info:) =
+    initialize_request
+  json.object([
+    #("protocolVersion", json.string(protocol_version)),
+    #("capabilities", client_capabilities_to_json(capabilities)),
+    #("clientInfo", client_info_to_json(client_info)),
+  ])
+}
+
+pub fn initialize_request_decoder() -> decode.Decoder(InitializeRequest) {
+  use protocol_version <- decode.field("protocolVersion", decode.string)
+  use capabilities <- decode.field(
+    "capabilities",
+    client_capabilities_decoder(),
+  )
+  use client_info <- decode.field("clientInfo", client_info_decoder())
+  decode.success(InitializeRequest(
+    protocol_version:,
+    capabilities:,
+    client_info:,
+  ))
+}
+
+pub fn client_capabilities_to_json(
+  client_capabilities: ClientCapabilities,
+) -> json.Json {
+  let ClientCapabilities(roots:, sampling:, experimental:) = client_capabilities
+
+  [
+    roots
+      |> option.map(fn(value) { #("roots", roots_capability_to_json(value)) }),
+    sampling
+      |> option.map(fn(value) {
+        #("sampling", sampling_capability_to_json(value))
+      }),
+    experimental
+      |> option.map(fn(value) {
+        #("experimental", experimental_capability_to_json(value))
+      }),
+  ]
+  |> list.filter_map(option.to_result(_, Nil))
+  |> json.object()
+}
+
+pub fn client_capabilities_decoder() -> decode.Decoder(ClientCapabilities) {
+  use roots <- decode.optional_field(
+    "roots",
+    option.None,
+    roots_capability_decoder() |> decode.map(option.Some),
+  )
+  use sampling <- decode.optional_field(
+    "sampling",
+    option.None,
+    sampling_capability_decoder() |> decode.map(option.Some),
+  )
+  use experimental <- decode.optional_field(
+    "experimental",
+    option.None,
+    experimental_capability_decoder() |> decode.map(option.Some),
+  )
+  decode.success(ClientCapabilities(roots:, sampling:, experimental:))
+}
+
+pub fn roots_capability_to_json(roots_capability: RootsCapability) -> json.Json {
+  let RootsCapability(list_changed:) = roots_capability
+  case list_changed {
+    option.None -> json.object([])
+    option.Some(value) -> json.object([#("listChanged", json.bool(value))])
+  }
+}
+
+pub fn roots_capability_decoder() -> decode.Decoder(RootsCapability) {
+  use list_changed <- decode.optional_field(
+    "listChanged",
+    option.None,
+    decode.bool |> decode.map(option.Some),
+  )
+  decode.success(RootsCapability(list_changed:))
+}
+
+pub fn sampling_capability_to_json(
+  _sampling_capability: SamplingCapability,
+) -> json.Json {
+  json.object([])
+}
+
+pub fn sampling_capability_decoder() -> decode.Decoder(SamplingCapability) {
+  use _ <- decode.then(decode.dict(decode.string, decode.dynamic))
+  decode.success(SamplingCapability)
+}
+
+pub fn experimental_capability_to_json(
+  _experimental_capability: ExperimentalCapability,
+) -> json.Json {
+  json.object([])
+}
+
+pub fn experimental_capability_decoder() -> decode.Decoder(
+  ExperimentalCapability,
+) {
+  use _ <- decode.then(decode.dict(decode.string, decode.dynamic))
+  decode.success(ExperimentalCapability)
+}
+
+pub fn client_info_to_json(client_info: ClientInfo) -> json.Json {
+  let ClientInfo(name:, version:) = client_info
+  json.object([#("name", json.string(name)), #("version", json.string(version))])
+}
+
+pub fn client_info_decoder() -> decode.Decoder(ClientInfo) {
+  use name <- decode.field("name", decode.string)
+  use version <- decode.field("version", decode.string)
+  decode.success(ClientInfo(name:, version:))
+}
+
+// ****** InitializeRespone codecs
 
 pub fn initialize_response_to_json(
   initialize_response: InitializeResponse,
@@ -168,7 +326,7 @@ pub fn resources_capability_to_json(
 ) -> json.Json {
   let ResourcesCapability(subscribe:, list_changed:) = resources_capability
   [
-    subscribe |> option.map(fn(value) { #("subscribe", json.bool(value)) }),
+    option.Some(#("subscribe", json.bool(subscribe))),
     list_changed
       |> option.map(fn(value) { #("listChanged", json.bool(value)) }),
   ]
@@ -177,11 +335,7 @@ pub fn resources_capability_to_json(
 }
 
 pub fn resources_capability_decoder() -> decode.Decoder(ResourcesCapability) {
-  use subscribe <- decode.optional_field(
-    "subscribe",
-    option.None,
-    decode.bool |> decode.map(option.Some),
-  )
+  use subscribe <- decode.field("subscribe", decode.bool)
   use list_changed <- decode.optional_field(
     "listChanged",
     option.None,
