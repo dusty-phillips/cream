@@ -1,3 +1,6 @@
+//// Construct a new Mcp waiting to receive its first initialize message
+//// Construct an already 
+
 import cream/codec
 import gleam/function
 import gleam/json
@@ -11,29 +14,56 @@ pub const server_name = "gleam-mcp"
 
 pub const server_version = "0.1.0"
 
-pub type InitPhase {
+/// The MCP handshake is:
+/// * start up waiting for client to send `initialize` request
+/// * receive `initialize` request
+/// * respond with initialize response
+/// * wait for `initialized` notification
+/// * active and ready for other messages
+type InitPhase {
   AwaitingInitialize
   AwaitingInitialized
   Active
 }
 
-pub type State {
-  State(initialization_phase: InitPhase)
+pub opaque type Mcp {
+  Mcp(initialization_phase: InitPhase)
 }
 
 pub type Next {
-  Output(state: State, output: String)
-  Empty(state: State)
+  Output(state: Mcp, output: String)
+  Empty(state: Mcp)
 }
 
-pub fn handle_line(state: State, json_string: String) -> Next {
+pub fn new() -> Mcp {
+  Mcp(AwaitingInitialize)
+}
+
+/// Construct a partially initialized MCP.
+/// still waiting for the `initialized` notification
+///
+/// Inteded to simplify unit testing.
+@internal
+pub fn new_awaiting_initialized() -> Mcp {
+  Mcp(AwaitingInitialized)
+}
+
+/// Construct a fully initialized MCP.
+///
+/// Intended to simplify unit tesing
+@internal
+pub fn new_active() -> Mcp {
+  Mcp(Active)
+}
+
+pub fn handle_line(state: Mcp, json_string: String) -> Next {
   json.parse(json_string, jsonrpc.message_decoder())
   |> result.map_error(json_parse_error(state, _))
   |> result.map(handle_message(state, _))
   |> result.unwrap_both
 }
 
-fn handle_message(state: State, message: jsonrpc.Message) -> Next {
+fn handle_message(state: Mcp, message: jsonrpc.Message) -> Next {
   case message {
     jsonrpc.RequestMessage(request) -> handle_request(state, request)
     jsonrpc.NotificationMessage(notification) ->
@@ -42,7 +72,7 @@ fn handle_message(state: State, message: jsonrpc.Message) -> Next {
   }
 }
 
-fn handle_request(state: State, request: jsonrpc.Request(a)) -> Next {
+fn handle_request(state: Mcp, request: jsonrpc.Request(a)) -> Next {
   case request.method {
     "initialize" -> handle_initialize(state, request)
     "ping" -> handle_ping(state, request)
@@ -54,7 +84,7 @@ fn handle_request(state: State, request: jsonrpc.Request(a)) -> Next {
 }
 
 fn handle_notification(
-  state: State,
+  state: Mcp,
   notification: jsonrpc.Notification(a),
 ) -> Next {
   case notification.method {
@@ -63,7 +93,7 @@ fn handle_notification(
   }
 }
 
-fn handle_initialize(state: State, request: jsonrpc.Request(a)) -> Next {
+fn handle_initialize(state: Mcp, request: jsonrpc.Request(a)) -> Next {
   case state.initialization_phase {
     AwaitingInitialize ->
       codec.InitializeResponse(
@@ -78,7 +108,7 @@ fn handle_initialize(state: State, request: jsonrpc.Request(a)) -> Next {
       )
       |> codec.initialize_response_to_json
       |> jsonrpc.response(request.id)
-      |> output_json_response(State(initialization_phase: AwaitingInitialized))
+      |> output_json_response(Mcp(initialization_phase: AwaitingInitialized))
     _ -> {
       let assert Ok(error) = jsonrpc.server_error(-32_002)
       error
@@ -91,21 +121,21 @@ fn handle_initialize(state: State, request: jsonrpc.Request(a)) -> Next {
   }
 }
 
-fn handle_ping(state: State, request: jsonrpc.Request(a)) -> Next {
+fn handle_ping(state: Mcp, request: jsonrpc.Request(a)) -> Next {
   case state.initialization_phase {
     // ping is unique in that it can be sent before initialization is complete
     _ -> empty_json_response(request.id) |> output_json_response(state)
   }
 }
 
-fn handle_initialized(state: State) -> Next {
+fn handle_initialized(state: Mcp) -> Next {
   case state.initialization_phase {
-    AwaitingInitialized -> Empty(State(initialization_phase: Active))
+    AwaitingInitialized -> Empty(Mcp(initialization_phase: Active))
     _ -> Empty(state)
   }
 }
 
-fn json_parse_error(state: State, error: json.DecodeError) -> Next {
+fn json_parse_error(state: Mcp, error: json.DecodeError) -> Next {
   error
   |> jsonrpc.json_error
   |> jsonrpc.error_response(jsonrpc.NullId)
@@ -119,7 +149,7 @@ fn empty_json_response(request_id: jsonrpc.Id) {
 
 fn output_json_response(
   response: jsonrpc.Response(json.Json),
-  state: State,
+  state: Mcp,
 ) -> Next {
   response
   |> jsonrpc.response_to_json(function.identity)
@@ -128,7 +158,7 @@ fn output_json_response(
 
 fn output_json_error_response(
   error: jsonrpc.JsonRpcError,
-  state: State,
+  state: Mcp,
   id: jsonrpc.Id,
   data: String,
 ) -> Next {
@@ -139,7 +169,7 @@ fn output_json_error_response(
   |> output_json(state)
 }
 
-fn output_json(json: json.Json, state: State) -> Next {
+fn output_json(json: json.Json, state: Mcp) -> Next {
   json
   |> json.to_string
   |> Output(state, _)

@@ -3,7 +3,7 @@ import gleam/io
 import input
 
 pub fn main() -> Nil {
-  main_loop(handlers.State(initialization_phase: handlers.AwaitingInitialize))
+  main_loop(handlers.new())
 }
 
 fn main_loop(state) -> Nil {
