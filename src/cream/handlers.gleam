@@ -2,8 +2,10 @@
 //// Construct an already 
 
 import cream/codec
+import gleam/dict
 import gleam/function
 import gleam/json
+import gleam/list
 import gleam/option
 import gleam/result
 import jsonrpc
@@ -13,6 +15,35 @@ pub const protocol_version = "2024-11-05"
 pub const server_name = "gleam-mcp"
 
 pub const server_version = "0.1.0"
+
+pub opaque type Mcp {
+  Mcp(initialization_phase: InitPhase, tools: dict.Dict(String, Tool))
+}
+
+/// Describe an MCP tool.
+pub type Tool {
+  Tool(
+    /// canonical name of the tool. E.g. filesystem/read
+    name: String,
+    /// Human visible description of the tool
+    description: String,
+    /// Schema for whatever gets sent into the tool. This is currently
+    /// arbitrary Json until someone writes a legit json_schema library.
+    input_schema: json.Json,
+    /// Human visible title of the tool
+    title: option.Option(String),
+    /// Optional Schema for the response data. This is currently
+    /// arbitrary Json until someone writes a legit json_schema library.
+    output_schema: option.Option(json.Json),
+    // TODO: At some point we will need to support metadata
+    // annotations: option.Option(dict.Dict(String, json.Json)),
+  )
+}
+
+pub type Next {
+  Output(state: Mcp, output: String)
+  Empty(state: Mcp)
+}
 
 /// The MCP handshake is:
 /// * start up waiting for client to send `initialize` request
@@ -26,17 +57,11 @@ type InitPhase {
   Active
 }
 
-pub opaque type Mcp {
-  Mcp(initialization_phase: InitPhase)
-}
+pub fn new(tools: List(Tool)) -> Mcp {
+  let tools_dict =
+    tools |> list.map(fn(tool) { #(tool.name, tool) }) |> dict.from_list
 
-pub type Next {
-  Output(state: Mcp, output: String)
-  Empty(state: Mcp)
-}
-
-pub fn new() -> Mcp {
-  Mcp(AwaitingInitialize)
+  Mcp(initialization_phase: AwaitingInitialize, tools: tools_dict)
 }
 
 /// Construct a partially initialized MCP.
@@ -45,7 +70,7 @@ pub fn new() -> Mcp {
 /// Inteded to simplify unit testing.
 @internal
 pub fn new_awaiting_initialized() -> Mcp {
-  Mcp(AwaitingInitialized)
+  Mcp(AwaitingInitialized, tools: dict.new())
 }
 
 /// Construct a fully initialized MCP.
@@ -53,7 +78,7 @@ pub fn new_awaiting_initialized() -> Mcp {
 /// Intended to simplify unit tesing
 @internal
 pub fn new_active() -> Mcp {
-  Mcp(Active)
+  Mcp(Active, tools: dict.new())
 }
 
 pub fn handle_line(state: Mcp, json_string: String) -> Next {
@@ -108,7 +133,9 @@ fn handle_initialize(state: Mcp, request: jsonrpc.Request(a)) -> Next {
       )
       |> codec.initialize_response_to_json
       |> jsonrpc.response(request.id)
-      |> output_json_response(Mcp(initialization_phase: AwaitingInitialized))
+      |> output_json_response(
+        Mcp(..state, initialization_phase: AwaitingInitialized),
+      )
     _ -> {
       let assert Ok(error) = jsonrpc.server_error(-32_002)
       error
@@ -130,7 +157,7 @@ fn handle_ping(state: Mcp, request: jsonrpc.Request(a)) -> Next {
 
 fn handle_initialized(state: Mcp) -> Next {
   case state.initialization_phase {
-    AwaitingInitialized -> Empty(Mcp(initialization_phase: Active))
+    AwaitingInitialized -> Empty(Mcp(..state, initialization_phase: Active))
     _ -> Empty(state)
   }
 }

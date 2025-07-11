@@ -3,7 +3,7 @@ import cream/handlers
 pub fn handle_initialize_message_test() {
   let request =
     "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"id\":1,\"params\":{}}"
-  let state = handlers.new()
+  let state = handlers.new([])
   let response = handlers.handle_line(state, request)
 
   assert response
@@ -16,7 +16,7 @@ pub fn handle_initialize_message_test() {
 pub fn handle_unknown_message_test() {
   let request =
     "{\"jsonrpc\":\"2.0\",\"method\":\"unknown\",\"id\":1,\"params\":{}}"
-  let state = handlers.new()
+  let state = handlers.new([])
   let response = handlers.handle_line(state, request)
 
   assert response
@@ -28,7 +28,7 @@ pub fn handle_unknown_message_test() {
 
 pub fn handle_malformed_json_test() {
   let request = "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\""
-  let state = handlers.new()
+  let state = handlers.new([])
   let response = handlers.handle_line(state, request)
 
   assert response
@@ -76,7 +76,7 @@ pub fn handle_initialized_notification_test() {
 pub fn handle_initialized_when_awaiting_initialize_test() {
   let notification =
     "{\"jsonrpc\":\"2.0\",\"method\":\"initialized\",\"params\":{}}"
-  let state = handlers.new()
+  let state = handlers.new([])
   let response = handlers.handle_line(state, notification)
 
   assert response == handlers.Empty(state)
@@ -94,7 +94,7 @@ pub fn handle_initialized_when_already_active_test() {
 pub fn handle_ping_awaiting_initialize_test() {
   let request =
     "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"params\":{}}"
-  let state = handlers.new()
+  let state = handlers.new([])
   let response = handlers.handle_line(state, request)
 
   assert response
