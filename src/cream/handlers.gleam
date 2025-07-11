@@ -1,4 +1,4 @@
-import cream/mcp
+import cream/codec
 import gleam/function
 import gleam/json
 import gleam/option
@@ -66,17 +66,17 @@ fn handle_notification(
 fn handle_initialize(state: State, request: jsonrpc.Request(a)) -> Next {
   case state.initialization_phase {
     AwaitingInitialize ->
-      mcp.InitializeResponse(
+      codec.InitializeResponse(
         protocol_version,
-        mcp.ServerCapabilities(
+        codec.ServerCapabilities(
           option.None,
           option.None,
           option.None,
           option.None,
         ),
-        mcp.ServerInfo(server_name, server_version),
+        codec.ServerInfo(server_name, server_version),
       )
-      |> mcp.initialize_response_to_json
+      |> codec.initialize_response_to_json
       |> jsonrpc.response(request.id)
       |> output_json_response(State(initialization_phase: AwaitingInitialized))
     _ -> {

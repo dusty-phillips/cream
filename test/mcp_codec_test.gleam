@@ -1,5 +1,5 @@
+import cream/codec
 import cream/handlers
-import cream/mcp
 import gleam/json
 import gleam/option
 import gleeunit
@@ -9,116 +9,116 @@ pub fn main() -> Nil {
 }
 
 pub fn server_info_roundtrip_test() {
-  let server_info = mcp.ServerInfo(name: "test-server", version: "1.2.3")
+  let server_info = codec.ServerInfo(name: "test-server", version: "1.2.3")
 
   let result =
     server_info
-    |> mcp.server_info_to_json
+    |> codec.server_info_to_json
     |> json.to_string
-    |> json.parse(mcp.server_info_decoder())
+    |> json.parse(codec.server_info_decoder())
 
   assert result == Ok(server_info)
 }
 
 pub fn server_info_json_format_test() {
-  let server_info = mcp.ServerInfo(name: "gleam-mcp", version: "0.1.0")
+  let server_info = codec.ServerInfo(name: "gleam-mcp", version: "0.1.0")
 
   let json_string =
     server_info
-    |> mcp.server_info_to_json
+    |> codec.server_info_to_json
     |> json.to_string
 
   assert json_string == "{\"name\":\"gleam-mcp\",\"version\":\"0.1.0\"}"
 }
 
 pub fn logging_capability_roundtrip_test() {
-  let capability = mcp.LoggingCapability
+  let capability = codec.LoggingCapability
 
   let result =
     capability
-    |> mcp.logging_capability_to_json
+    |> codec.logging_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.logging_capability_decoder())
+    |> json.parse(codec.logging_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn logging_capability_produces_empty_object_test() {
-  let capability = mcp.LoggingCapability
+  let capability = codec.LoggingCapability
 
   let json_string =
     capability
-    |> mcp.logging_capability_to_json
+    |> codec.logging_capability_to_json
     |> json.to_string
 
   assert json_string == "{}"
 }
 
 pub fn tools_capability_with_list_changed_roundtrip_test() {
-  let capability = mcp.ToolsCapability(list_changed: option.Some(True))
+  let capability = codec.ToolsCapability(list_changed: option.Some(True))
 
   let result =
     capability
-    |> mcp.tools_capability_to_json
+    |> codec.tools_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.tools_capability_decoder())
+    |> json.parse(codec.tools_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn tools_capability_with_none_roundtrip_test() {
-  let capability = mcp.ToolsCapability(list_changed: option.None)
-  let json_value = mcp.tools_capability_to_json(capability)
+  let capability = codec.ToolsCapability(list_changed: option.None)
+  let json_value = codec.tools_capability_to_json(capability)
   let json_string = json.to_string(json_value)
 
   let assert Ok(decoded) =
-    json.parse(json_string, mcp.tools_capability_decoder())
+    json.parse(json_string, codec.tools_capability_decoder())
   assert decoded == capability
 }
 
 pub fn tools_capability_json_format_test() {
-  let capability = mcp.ToolsCapability(list_changed: option.Some(False))
+  let capability = codec.ToolsCapability(list_changed: option.Some(False))
 
   let json_string =
     capability
-    |> mcp.tools_capability_to_json
+    |> codec.tools_capability_to_json
     |> json.to_string
 
   assert json_string == "{\"listChanged\":false}"
 }
 
 pub fn prompts_capability_roundtrip_test() {
-  let capability = mcp.PromptsCapability(list_changed: option.Some(True))
+  let capability = codec.PromptsCapability(list_changed: option.Some(True))
 
   let result =
     capability
-    |> mcp.prompts_capability_to_json
+    |> codec.prompts_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.prompts_capability_decoder())
+    |> json.parse(codec.prompts_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn resources_capability_roundtrip_test() {
   let capability =
-    mcp.ResourcesCapability(subscribe: True, list_changed: option.Some(False))
+    codec.ResourcesCapability(subscribe: True, list_changed: option.Some(False))
 
   let result =
     capability
-    |> mcp.resources_capability_to_json
+    |> codec.resources_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.resources_capability_decoder())
+    |> json.parse(codec.resources_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn resources_capability_json_format_test() {
   let capability =
-    mcp.ResourcesCapability(subscribe: False, list_changed: option.Some(True))
+    codec.ResourcesCapability(subscribe: False, list_changed: option.Some(True))
 
   let json_string =
     capability
-    |> mcp.resources_capability_to_json
+    |> codec.resources_capability_to_json
     |> json.to_string
 
   assert json_string == "{\"subscribe\":false,\"listChanged\":true}"
@@ -126,61 +126,61 @@ pub fn resources_capability_json_format_test() {
 
 pub fn resources_capability_subscribe_none_roundtrip_test() {
   let capability =
-    mcp.ResourcesCapability(subscribe: True, list_changed: option.Some(True))
+    codec.ResourcesCapability(subscribe: True, list_changed: option.Some(True))
 
   let result =
     capability
-    |> mcp.resources_capability_to_json
+    |> codec.resources_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.resources_capability_decoder())
+    |> json.parse(codec.resources_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn resources_capability_list_changed_none_roundtrip_test() {
   let capability =
-    mcp.ResourcesCapability(subscribe: False, list_changed: option.None)
+    codec.ResourcesCapability(subscribe: False, list_changed: option.None)
 
   let result =
     capability
-    |> mcp.resources_capability_to_json
+    |> codec.resources_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.resources_capability_decoder())
+    |> json.parse(codec.resources_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn resources_capability_both_none_roundtrip_test() {
   let capability =
-    mcp.ResourcesCapability(subscribe: False, list_changed: option.None)
+    codec.ResourcesCapability(subscribe: False, list_changed: option.None)
 
   let result =
     capability
-    |> mcp.resources_capability_to_json
+    |> codec.resources_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.resources_capability_decoder())
+    |> json.parse(codec.resources_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn prompts_capability_with_none_roundtrip_test() {
-  let capability = mcp.PromptsCapability(list_changed: option.None)
+  let capability = codec.PromptsCapability(list_changed: option.None)
 
   let result =
     capability
-    |> mcp.prompts_capability_to_json
+    |> codec.prompts_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.prompts_capability_decoder())
+    |> json.parse(codec.prompts_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn prompts_capability_with_none_produces_empty_object_test() {
-  let capability = mcp.PromptsCapability(list_changed: option.None)
+  let capability = codec.PromptsCapability(list_changed: option.None)
 
   let json_string =
     capability
-    |> mcp.prompts_capability_to_json
+    |> codec.prompts_capability_to_json
     |> json.to_string
 
   assert json_string == "{}"
@@ -188,7 +188,7 @@ pub fn prompts_capability_with_none_produces_empty_object_test() {
 
 pub fn server_capabilities_empty_roundtrip_test() {
   let capabilities =
-    mcp.ServerCapabilities(
+    codec.ServerCapabilities(
       tools: option.None,
       resources: option.None,
       prompts: option.None,
@@ -197,16 +197,16 @@ pub fn server_capabilities_empty_roundtrip_test() {
 
   let result =
     capabilities
-    |> mcp.server_capabilities_to_json
+    |> codec.server_capabilities_to_json
     |> json.to_string
-    |> json.parse(mcp.server_capabilities_decoder())
+    |> json.parse(codec.server_capabilities_decoder())
 
   assert result == Ok(capabilities)
 }
 
 pub fn server_capabilities_empty_produces_empty_object_test() {
   let capabilities =
-    mcp.ServerCapabilities(
+    codec.ServerCapabilities(
       tools: option.None,
       resources: option.None,
       prompts: option.None,
@@ -215,7 +215,7 @@ pub fn server_capabilities_empty_produces_empty_object_test() {
 
   let json_string =
     capabilities
-    |> mcp.server_capabilities_to_json
+    |> codec.server_capabilities_to_json
     |> json.to_string
 
   assert json_string == "{}"
@@ -223,104 +223,106 @@ pub fn server_capabilities_empty_produces_empty_object_test() {
 
 pub fn server_capabilities_with_logging_only_test() {
   let capabilities =
-    mcp.ServerCapabilities(
+    codec.ServerCapabilities(
       tools: option.None,
       resources: option.None,
       prompts: option.None,
-      logging: option.Some(mcp.LoggingCapability),
+      logging: option.Some(codec.LoggingCapability),
     )
 
   let json_string =
     capabilities
-    |> mcp.server_capabilities_to_json
+    |> codec.server_capabilities_to_json
     |> json.to_string
 
   assert json_string == "{\"logging\":{}}"
 
   let result =
     json_string
-    |> json.parse(mcp.server_capabilities_decoder())
+    |> json.parse(codec.server_capabilities_decoder())
 
   assert result == Ok(capabilities)
 }
 
 pub fn server_capabilities_with_multiple_capabilities_test() {
   let capabilities =
-    mcp.ServerCapabilities(
-      tools: option.Some(mcp.ToolsCapability(list_changed: option.Some(True))),
+    codec.ServerCapabilities(
+      tools: option.Some(codec.ToolsCapability(list_changed: option.Some(True))),
       resources: option.None,
-      prompts: option.Some(mcp.PromptsCapability(list_changed: option.None)),
-      logging: option.Some(mcp.LoggingCapability),
+      prompts: option.Some(codec.PromptsCapability(list_changed: option.None)),
+      logging: option.Some(codec.LoggingCapability),
     )
-  let json_value = mcp.server_capabilities_to_json(capabilities)
+  let json_value = codec.server_capabilities_to_json(capabilities)
   let json_string = json.to_string(json_value)
 
   // Note: Order may vary in JSON object, so we decode and compare
-  let result = json.parse(json_string, mcp.server_capabilities_decoder())
+  let result = json.parse(json_string, codec.server_capabilities_decoder())
 
   assert result == Ok(capabilities)
 }
 
 pub fn initialize_response_roundtrip_minimal_test() {
   let response =
-    mcp.InitializeResponse(
+    codec.InitializeResponse(
       protocol_version: "2024-11-05",
-      capabilities: mcp.ServerCapabilities(
+      capabilities: codec.ServerCapabilities(
         tools: option.None,
         resources: option.None,
         prompts: option.None,
         logging: option.None,
       ),
-      server_info: mcp.ServerInfo(name: "test-server", version: "1.0.0"),
+      server_info: codec.ServerInfo(name: "test-server", version: "1.0.0"),
     )
 
   let result =
     response
-    |> mcp.initialize_response_to_json
+    |> codec.initialize_response_to_json
     |> json.to_string
-    |> json.parse(mcp.initialize_response_decoder())
+    |> json.parse(codec.initialize_response_decoder())
 
   assert result == Ok(response)
 }
 
 pub fn initialize_response_roundtrip_full_test() {
   let response =
-    mcp.InitializeResponse(
+    codec.InitializeResponse(
       protocol_version: "2024-11-05",
-      capabilities: mcp.ServerCapabilities(
-        tools: option.Some(mcp.ToolsCapability(list_changed: option.Some(True))),
-        resources: option.Some(mcp.ResourcesCapability(
+      capabilities: codec.ServerCapabilities(
+        tools: option.Some(
+          codec.ToolsCapability(list_changed: option.Some(True)),
+        ),
+        resources: option.Some(codec.ResourcesCapability(
           subscribe: True,
           list_changed: option.Some(False),
         )),
         prompts: option.Some(
-          mcp.PromptsCapability(list_changed: option.Some(False)),
+          codec.PromptsCapability(list_changed: option.Some(False)),
         ),
-        logging: option.Some(mcp.LoggingCapability),
+        logging: option.Some(codec.LoggingCapability),
       ),
-      server_info: mcp.ServerInfo(name: "full-server", version: "2.0.0"),
+      server_info: codec.ServerInfo(name: "full-server", version: "2.0.0"),
     )
 
   let result =
     response
-    |> mcp.initialize_response_to_json
+    |> codec.initialize_response_to_json
     |> json.to_string
-    |> json.parse(mcp.initialize_response_decoder())
+    |> json.parse(codec.initialize_response_decoder())
 
   assert result == Ok(response)
 }
 
 pub fn initialize_response_constants_test() {
   let response =
-    mcp.InitializeResponse(
+    codec.InitializeResponse(
       protocol_version: handlers.protocol_version,
-      capabilities: mcp.ServerCapabilities(
+      capabilities: codec.ServerCapabilities(
         tools: option.None,
         resources: option.None,
         prompts: option.None,
         logging: option.None,
       ),
-      server_info: mcp.ServerInfo(
+      server_info: codec.ServerInfo(
         name: handlers.server_name,
         version: handlers.server_version,
       ),
@@ -328,9 +330,9 @@ pub fn initialize_response_constants_test() {
 
   let result =
     response
-    |> mcp.initialize_response_to_json
+    |> codec.initialize_response_to_json
     |> json.to_string
-    |> json.parse(mcp.initialize_response_decoder())
+    |> json.parse(codec.initialize_response_decoder())
 
   assert result == Ok(response)
   assert response.protocol_version == "2024-11-05"
@@ -340,20 +342,20 @@ pub fn initialize_response_constants_test() {
 
 pub fn initialize_response_json_format_empty_capabilities_test() {
   let response =
-    mcp.InitializeResponse(
+    codec.InitializeResponse(
       protocol_version: "2024-11-05",
-      capabilities: mcp.ServerCapabilities(
+      capabilities: codec.ServerCapabilities(
         tools: option.None,
         resources: option.None,
         prompts: option.None,
         logging: option.None,
       ),
-      server_info: mcp.ServerInfo(name: "test-server", version: "1.0.0"),
+      server_info: codec.ServerInfo(name: "test-server", version: "1.0.0"),
     )
 
   let json_string =
     response
-    |> mcp.initialize_response_to_json
+    |> codec.initialize_response_to_json
     |> json.to_string
 
   // Verify camelCase field names and empty capabilities object
@@ -363,31 +365,33 @@ pub fn initialize_response_json_format_empty_capabilities_test() {
 
 pub fn initialize_response_json_format_all_capabilities_test() {
   let response =
-    mcp.InitializeResponse(
+    codec.InitializeResponse(
       protocol_version: "2024-11-05",
-      capabilities: mcp.ServerCapabilities(
-        tools: option.Some(mcp.ToolsCapability(list_changed: option.Some(True))),
-        resources: option.Some(mcp.ResourcesCapability(
+      capabilities: codec.ServerCapabilities(
+        tools: option.Some(
+          codec.ToolsCapability(list_changed: option.Some(True)),
+        ),
+        resources: option.Some(codec.ResourcesCapability(
           subscribe: True,
           list_changed: option.Some(False),
         )),
         prompts: option.Some(
-          mcp.PromptsCapability(list_changed: option.Some(False)),
+          codec.PromptsCapability(list_changed: option.Some(False)),
         ),
-        logging: option.Some(mcp.LoggingCapability),
+        logging: option.Some(codec.LoggingCapability),
       ),
-      server_info: mcp.ServerInfo(name: "full-server", version: "2.0.0"),
+      server_info: codec.ServerInfo(name: "full-server", version: "2.0.0"),
     )
 
   let json_string =
     response
-    |> mcp.initialize_response_to_json
+    |> codec.initialize_response_to_json
     |> json.to_string
 
   // Should round-trip correctly
   let result =
     json_string
-    |> json.parse(mcp.initialize_response_decoder())
+    |> json.parse(codec.initialize_response_decoder())
 
   assert result == Ok(response)
 
@@ -399,115 +403,115 @@ pub fn initialize_response_json_format_all_capabilities_test() {
 // ****** InitializeRequest Tests
 
 pub fn client_info_roundtrip_test() {
-  let client_info = mcp.ClientInfo(name: "test-client", version: "1.2.3")
+  let client_info = codec.ClientInfo(name: "test-client", version: "1.2.3")
 
   let result =
     client_info
-    |> mcp.client_info_to_json
+    |> codec.client_info_to_json
     |> json.to_string
-    |> json.parse(mcp.client_info_decoder())
+    |> json.parse(codec.client_info_decoder())
 
   assert result == Ok(client_info)
 }
 
 pub fn client_info_json_format_test() {
-  let client_info = mcp.ClientInfo(name: "gleam-client", version: "0.1.0")
+  let client_info = codec.ClientInfo(name: "gleam-client", version: "0.1.0")
 
   let json_string =
     client_info
-    |> mcp.client_info_to_json
+    |> codec.client_info_to_json
     |> json.to_string
 
   assert json_string == "{\"name\":\"gleam-client\",\"version\":\"0.1.0\"}"
 }
 
 pub fn roots_capability_with_list_changed_roundtrip_test() {
-  let capability = mcp.RootsCapability(list_changed: option.Some(True))
+  let capability = codec.RootsCapability(list_changed: option.Some(True))
 
   let result =
     capability
-    |> mcp.roots_capability_to_json
+    |> codec.roots_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.roots_capability_decoder())
+    |> json.parse(codec.roots_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn roots_capability_with_none_roundtrip_test() {
-  let capability = mcp.RootsCapability(list_changed: option.None)
+  let capability = codec.RootsCapability(list_changed: option.None)
 
   let result =
     capability
-    |> mcp.roots_capability_to_json
+    |> codec.roots_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.roots_capability_decoder())
+    |> json.parse(codec.roots_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn roots_capability_with_none_produces_empty_object_test() {
-  let capability = mcp.RootsCapability(list_changed: option.None)
+  let capability = codec.RootsCapability(list_changed: option.None)
 
   let json_string =
     capability
-    |> mcp.roots_capability_to_json
+    |> codec.roots_capability_to_json
     |> json.to_string
 
   assert json_string == "{}"
 }
 
 pub fn roots_capability_json_format_test() {
-  let capability = mcp.RootsCapability(list_changed: option.Some(False))
+  let capability = codec.RootsCapability(list_changed: option.Some(False))
 
   let json_string =
     capability
-    |> mcp.roots_capability_to_json
+    |> codec.roots_capability_to_json
     |> json.to_string
 
   assert json_string == "{\"listChanged\":false}"
 }
 
 pub fn sampling_capability_roundtrip_test() {
-  let capability = mcp.SamplingCapability
+  let capability = codec.SamplingCapability
 
   let result =
     capability
-    |> mcp.sampling_capability_to_json
+    |> codec.sampling_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.sampling_capability_decoder())
+    |> json.parse(codec.sampling_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn sampling_capability_produces_empty_object_test() {
-  let capability = mcp.SamplingCapability
+  let capability = codec.SamplingCapability
 
   let json_string =
     capability
-    |> mcp.sampling_capability_to_json
+    |> codec.sampling_capability_to_json
     |> json.to_string
 
   assert json_string == "{}"
 }
 
 pub fn experimental_capability_roundtrip_test() {
-  let capability = mcp.ExperimentalCapability
+  let capability = codec.ExperimentalCapability
 
   let result =
     capability
-    |> mcp.experimental_capability_to_json
+    |> codec.experimental_capability_to_json
     |> json.to_string
-    |> json.parse(mcp.experimental_capability_decoder())
+    |> json.parse(codec.experimental_capability_decoder())
 
   assert result == Ok(capability)
 }
 
 pub fn experimental_capability_produces_empty_object_test() {
-  let capability = mcp.ExperimentalCapability
+  let capability = codec.ExperimentalCapability
 
   let json_string =
     capability
-    |> mcp.experimental_capability_to_json
+    |> codec.experimental_capability_to_json
     |> json.to_string
 
   assert json_string == "{}"
@@ -515,7 +519,7 @@ pub fn experimental_capability_produces_empty_object_test() {
 
 pub fn client_capabilities_empty_roundtrip_test() {
   let capabilities =
-    mcp.ClientCapabilities(
+    codec.ClientCapabilities(
       roots: option.None,
       sampling: option.None,
       experimental: option.None,
@@ -523,16 +527,16 @@ pub fn client_capabilities_empty_roundtrip_test() {
 
   let result =
     capabilities
-    |> mcp.client_capabilities_to_json
+    |> codec.client_capabilities_to_json
     |> json.to_string
-    |> json.parse(mcp.client_capabilities_decoder())
+    |> json.parse(codec.client_capabilities_decoder())
 
   assert result == Ok(capabilities)
 }
 
 pub fn client_capabilities_empty_produces_empty_object_test() {
   let capabilities =
-    mcp.ClientCapabilities(
+    codec.ClientCapabilities(
       roots: option.None,
       sampling: option.None,
       experimental: option.None,
@@ -540,7 +544,7 @@ pub fn client_capabilities_empty_produces_empty_object_test() {
 
   let json_string =
     capabilities
-    |> mcp.client_capabilities_to_json
+    |> codec.client_capabilities_to_json
     |> json.to_string
 
   assert json_string == "{}"
@@ -548,100 +552,104 @@ pub fn client_capabilities_empty_produces_empty_object_test() {
 
 pub fn client_capabilities_with_roots_only_test() {
   let capabilities =
-    mcp.ClientCapabilities(
-      roots: option.Some(mcp.RootsCapability(list_changed: option.Some(True))),
+    codec.ClientCapabilities(
+      roots: option.Some(codec.RootsCapability(list_changed: option.Some(True))),
       sampling: option.None,
       experimental: option.None,
     )
 
   let json_string =
     capabilities
-    |> mcp.client_capabilities_to_json
+    |> codec.client_capabilities_to_json
     |> json.to_string
 
   assert json_string == "{\"roots\":{\"listChanged\":true}}"
 
   let result =
     json_string
-    |> json.parse(mcp.client_capabilities_decoder())
+    |> json.parse(codec.client_capabilities_decoder())
 
   assert result == Ok(capabilities)
 }
 
 pub fn client_capabilities_with_all_capabilities_test() {
   let capabilities =
-    mcp.ClientCapabilities(
-      roots: option.Some(mcp.RootsCapability(list_changed: option.Some(False))),
-      sampling: option.Some(mcp.SamplingCapability),
-      experimental: option.Some(mcp.ExperimentalCapability),
+    codec.ClientCapabilities(
+      roots: option.Some(
+        codec.RootsCapability(list_changed: option.Some(False)),
+      ),
+      sampling: option.Some(codec.SamplingCapability),
+      experimental: option.Some(codec.ExperimentalCapability),
     )
 
   let result =
     capabilities
-    |> mcp.client_capabilities_to_json
+    |> codec.client_capabilities_to_json
     |> json.to_string
-    |> json.parse(mcp.client_capabilities_decoder())
+    |> json.parse(codec.client_capabilities_decoder())
 
   assert result == Ok(capabilities)
 }
 
 pub fn initialize_request_roundtrip_minimal_test() {
   let request =
-    mcp.InitializeRequest(
+    codec.InitializeRequest(
       protocol_version: "2024-11-05",
-      capabilities: mcp.ClientCapabilities(
+      capabilities: codec.ClientCapabilities(
         roots: option.None,
         sampling: option.None,
         experimental: option.None,
       ),
-      client_info: mcp.ClientInfo(name: "test-client", version: "1.0.0"),
+      client_info: codec.ClientInfo(name: "test-client", version: "1.0.0"),
     )
 
   let result =
     request
-    |> mcp.initialize_request_to_json
+    |> codec.initialize_request_to_json
     |> json.to_string
-    |> json.parse(mcp.initialize_request_decoder())
+    |> json.parse(codec.initialize_request_decoder())
 
   assert result == Ok(request)
 }
 
 pub fn initialize_request_roundtrip_full_test() {
   let request =
-    mcp.InitializeRequest(
+    codec.InitializeRequest(
       protocol_version: "2024-11-05",
-      capabilities: mcp.ClientCapabilities(
-        roots: option.Some(mcp.RootsCapability(list_changed: option.Some(True))),
-        sampling: option.Some(mcp.SamplingCapability),
-        experimental: option.Some(mcp.ExperimentalCapability),
+      capabilities: codec.ClientCapabilities(
+        roots: option.Some(
+          codec.RootsCapability(list_changed: option.Some(True)),
+        ),
+        sampling: option.Some(codec.SamplingCapability),
+        experimental: option.Some(codec.ExperimentalCapability),
       ),
-      client_info: mcp.ClientInfo(name: "full-client", version: "2.0.0"),
+      client_info: codec.ClientInfo(name: "full-client", version: "2.0.0"),
     )
 
   let result =
     request
-    |> mcp.initialize_request_to_json
+    |> codec.initialize_request_to_json
     |> json.to_string
-    |> json.parse(mcp.initialize_request_decoder())
+    |> json.parse(codec.initialize_request_decoder())
 
   assert result == Ok(request)
 }
 
 pub fn initialize_request_json_format_empty_capabilities_test() {
   let request =
-    mcp.InitializeRequest(
+    codec.InitializeRequest(
       protocol_version: "2024-11-05",
-      capabilities: mcp.ClientCapabilities(
+      capabilities: codec.ClientCapabilities(
         roots: option.None,
         sampling: option.None,
         experimental: option.None,
       ),
-      client_info: mcp.ClientInfo(name: "test-client", version: "1.0.0"),
+      client_info: codec.ClientInfo(name: "test-client", version: "1.0.0"),
     )
 
   let json_string =
     request
-    |> mcp.initialize_request_to_json
+    |> codec.initialize_request_to_json
     |> json.to_string
 
   // Verify camelCase field names and empty capabilities object
@@ -651,25 +659,27 @@ pub fn initialize_request_json_format_empty_capabilities_test() {
 
 pub fn initialize_request_json_format_all_capabilities_test() {
   let request =
-    mcp.InitializeRequest(
+    codec.InitializeRequest(
       protocol_version: "2024-11-05",
-      capabilities: mcp.ClientCapabilities(
-        roots: option.Some(mcp.RootsCapability(list_changed: option.Some(True))),
-        sampling: option.Some(mcp.SamplingCapability),
-        experimental: option.Some(mcp.ExperimentalCapability),
+      capabilities: codec.ClientCapabilities(
+        roots: option.Some(
+          codec.RootsCapability(list_changed: option.Some(True)),
+        ),
+        sampling: option.Some(codec.SamplingCapability),
+        experimental: option.Some(codec.ExperimentalCapability),
       ),
-      client_info: mcp.ClientInfo(name: "full-client", version: "2.0.0"),
+      client_info: codec.ClientInfo(name: "full-client", version: "2.0.0"),
     )
 
   let json_string =
     request
-    |> mcp.initialize_request_to_json
+    |> codec.initialize_request_to_json
     |> json.to_string
 
   // Should round-trip correctly
   let result =
     json_string
-    |> json.parse(mcp.initialize_request_decoder())
+    |> json.parse(codec.initialize_request_decoder())
 
   assert result == Ok(request)
 
